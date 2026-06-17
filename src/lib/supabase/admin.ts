@@ -2,6 +2,14 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 let cached: SupabaseClient | null = null;
 
+/** Which required Supabase env vars are present — for clear setup diagnostics. */
+export function supabaseEnvStatus(): { ok: boolean; missing: string[] } {
+  const missing: string[] = [];
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) missing.push("NEXT_PUBLIC_SUPABASE_URL");
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+  return { ok: missing.length === 0, missing };
+}
+
 /**
  * Server-only Supabase client using the service-role key. It bypasses RLS, so it
  * must NEVER be imported into a client component (SPEC 03 §1, §8). All admin reads

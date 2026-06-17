@@ -1,4 +1,4 @@
-import { admin } from "@/lib/supabase/admin";
+import { admin, supabaseEnvStatus } from "@/lib/supabase/admin";
 import { hashPassword, generatePassword } from "@/lib/auth/password";
 import { createUserSchema } from "@/lib/validation/admin";
 import { ok, fail, errorResponse, clientIp } from "@/lib/http";
@@ -17,6 +17,16 @@ export async function POST(req: Request) {
     const provided = req.headers.get("x-bootstrap-secret") || "";
     if (provided !== secret) return fail(401, "unauthorized", "Invalid bootstrap secret.");
 
+    // Secret-guarded setup endpoint → surface the real cause to speed up first deploy.
+    const env = supabaseEnvStatus();
+    if (!env.ok) {
+      return fail(
+        500,
+        "supabase_not_configured",
+        `Missing Supabase env on the server: ${env.missing.join(", ")}. Set them in Vercel and redeploy.`
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
     const parsed = createUserSchema.safeParse({ nickname: body?.nickname, role: "super_admin" });
     if (!parsed.success) {
@@ -25,7 +35,16 @@ export async function POST(req: Request) {
     }
 
     const db = admin();
-    const { count } = await db.from("app_users").select("id", { count: "exact", head: true });
+    const { count, error: countErr } = await db
+      .from("app_users")
+      .select("id", { count: "exact", head: true });
+    if (countErr) {
+      return fail(
+        500,
+        "db_not_ready",
+        `Cannot read app_users (${countErr.code}: ${countErr.message}). Did you apply the migrations in supabase/migrations?`
+      );
+    }
     if ((count ?? 0) > 0) {
       return fail(409, "already_bootstrapped", "Users already exist; bootstrap is disabled.");
     }
@@ -39,7 +58,7 @@ export async function POST(req: Request) {
       .single();
     if (error) {
       if (error.code === "23505") return fail(409, "nickname_taken", "Nickname already exists.");
-      throw error;
+      return fail(500, "db_error", `Insert failed (${error.code}: ${error.message}).`);
     }
 
     await audit({ actorId: user.id, action: "admin.bootstrap", targetType: "app_user", targetId: user.id, ip: clientIp(req) });

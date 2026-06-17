@@ -147,3 +147,6 @@ reported excluded and never inserted) → `status_update_batches` audit row.
   streaming export, update-only status tool). Added Vitest suite (42 tests), OpenAPI spec +
   Swagger UI, and the governance docs (this file, CODING_GUIDELINES, CLAUDE, BOTS,
   MIGRATIONS).
+- **2026-06-17** — Bootstrap endpoint now reports the real failure cause (missing Supabase
+  env vs. migrations not applied vs. DB error) instead of a generic 500, since it is
+  secret-guarded. Added `supabaseEnvStatus()` + test (44 tests total).
