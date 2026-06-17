@@ -35,9 +35,12 @@ export async function POST(req: Request) {
     }
 
     const db = admin();
+    // Non-HEAD select so any PostgREST error carries a body — a HEAD request has no
+    // body, which masks the real cause as {"message":""}.
     const { count, error: countErr } = await db
       .from("app_users")
-      .select("id", { count: "exact", head: true });
+      .select("id", { count: "exact" })
+      .limit(1);
     if (countErr) {
       let host = "unknown-host";
       try {
@@ -45,12 +48,18 @@ export async function POST(req: Request) {
       } catch {
         // leave default
       }
+      const detail = {
+        code: countErr.code,
+        message: countErr.message,
+        details: (countErr as { details?: string }).details,
+        hint: (countErr as { hint?: string }).hint,
+      };
       return fail(
         500,
         "db_not_ready",
-        `Cannot read app_users on ${host}: ${JSON.stringify(countErr)}. ` +
-          `Confirm NEXT_PUBLIC_SUPABASE_URL points to the SAME project where you ran the migrations (count=0), ` +
-          `and that SUPABASE_SERVICE_ROLE_KEY is that project's service_role key.`
+        `Cannot read app_users on ${host}: ${JSON.stringify(detail)}. ` +
+          `The URL and SUPABASE_SERVICE_ROLE_KEY must both be from this same project, ` +
+          `and migrations must have run on it.`
       );
     }
     if ((count ?? 0) > 0) {
