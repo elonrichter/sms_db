@@ -150,3 +150,7 @@ reported excluded and never inserted) → `status_update_batches` audit row.
 - **2026-06-17** — Bootstrap endpoint now reports the real failure cause (missing Supabase
   env vs. migrations not applied vs. DB error) instead of a generic 500, since it is
   secret-guarded. Added `supabaseEnvStatus()` + test (44 tests total).
+- **2026-06-17** — Added `/api/health` connectivity probe, `scripts/make-admin.mjs` (create
+  super-admin via SQL), and migration `0004_grants.sql` granting `service_role` full access
+  to public objects (fixes `42501 permission denied` on projects where new tables aren't
+  auto-granted to it).
