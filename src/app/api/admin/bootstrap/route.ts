@@ -39,10 +39,18 @@ export async function POST(req: Request) {
       .from("app_users")
       .select("id", { count: "exact", head: true });
     if (countErr) {
+      let host = "unknown-host";
+      try {
+        host = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).host;
+      } catch {
+        // leave default
+      }
       return fail(
         500,
         "db_not_ready",
-        `Cannot read app_users (${countErr.code}: ${countErr.message}). Did you apply the migrations in supabase/migrations?`
+        `Cannot read app_users on ${host}: ${JSON.stringify(countErr)}. ` +
+          `Confirm NEXT_PUBLIC_SUPABASE_URL points to the SAME project where you ran the migrations (count=0), ` +
+          `and that SUPABASE_SERVICE_ROLE_KEY is that project's service_role key.`
       );
     }
     if ((count ?? 0) > 0) {
