@@ -279,6 +279,13 @@ export const openApiDocument = {
     "/api/openapi.json": {
       get: { tags: ["Meta"], summary: "This OpenAPI document", responses: { "200": { description: "OpenAPI 3.0 JSON" } } },
     },
+    "/api/health": {
+      get: {
+        tags: ["Meta"],
+        summary: "Connectivity probe (can this deployment reach Supabase?)",
+        responses: { "200": { description: "{ db_ok, host, user_count } or { db_ok:false, … }" } },
+      },
+    },
   },
 } as const;
 
