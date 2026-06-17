@@ -69,6 +69,22 @@ curl -X POST http://localhost:3000/api/admin/bootstrap \
 The response returns the generated password **once**. Log in at `/login`, then rotate or
 remove `ADMIN_BOOTSTRAP_SECRET`.
 
+### Alternative: create the super-admin via SQL (no HTTP)
+
+If the HTTP bootstrap is inconvenient (e.g. the deployment's Supabase env isn't wired up
+yet), create the admin directly in the Supabase SQL editor. A helper computes the argon2id
+hash locally and prints a ready `INSERT`:
+
+```bash
+node scripts/make-admin.mjs owner            # generates a password, or
+node scripts/make-admin.mjs owner 'my-pass'  # use your own
+```
+
+Paste the printed SQL into the SQL editor **of the same Supabase project your app points
+at**, run it, then log in at `/login` with the nickname + password shown. (The app still
+needs `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` set correctly for that same
+project, or login can't read the row.)
+
 ## 5. Per-brand setup
 
 1. **Brands** tab → add each brand.
