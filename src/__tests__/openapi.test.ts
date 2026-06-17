@@ -52,8 +52,7 @@ describe("API route coverage", () => {
 
     const missing: string[] = [];
     for (const dir of routeDirs) {
-      // Ingest lives at /api/v1/subscriptions on disk but is documented as /v1/subscriptions.
-      const apiPath = toApiPath(dir).replace(/^\/api\/v1\//, "/v1/");
+      const apiPath = toApiPath(dir);
       if (!documented.has(apiPath)) missing.push(`${dir} -> ${apiPath}`);
     }
     expect(missing).toEqual([]);

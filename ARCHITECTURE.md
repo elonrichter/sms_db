@@ -53,9 +53,10 @@ src/
       subscribers/page.tsx                 # table: filters, sort, paging, export modal
       status-update/page.tsx               # preview → commit tool
       brands|tokens|users/page.tsx         # super-admin management
+    v1/subscriptions/route.ts              # INGEST (bearer token) — public path /v1/subscriptions
     api/
-      v1/subscriptions/route.ts            # INGEST (bearer token)
       openapi.json/route.ts                # serves the spec
+      health/route.ts                      # Supabase connectivity probe
       admin/
         auth/{login,logout,me}/route.ts
         bootstrap/route.ts                 # one-time first super-admin
@@ -154,3 +155,6 @@ reported excluded and never inserted) → `status_update_batches` audit row.
   super-admin via SQL), and migration `0004_grants.sql` granting `service_role` full access
   to public objects (fixes `42501 permission denied` on projects where new tables aren't
   auto-granted to it).
+- **2026-06-17** — Moved the ingest route from `/api/v1/subscriptions` to **`/v1/subscriptions`**
+  to match SPEC 01 (the form posts to `${AGGREGATOR_API_URL}/v1/subscriptions`). The old path
+  404'd, which the form surfaced as a generic 422.
